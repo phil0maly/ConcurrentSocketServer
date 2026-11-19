@@ -15,49 +15,79 @@ public class Server {
 
             // 2. Listen for a connection
             Socket socket = serverSocket.accept();
+            Thread thread = new Thread( () -> {
+                // 3. Read the request
+                InputStream input = null;
+                try {
+                    input = socket.getInputStream();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                BufferedReader reader = new BufferedReader(new InputStreamReader(input));
+                String request = null;
+                try {
+                    request = reader.readLine();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
 
-            // 3. Read the request
-            InputStream input = socket.getInputStream();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(input));
-            String request = reader.readLine();
+                // 4. perform system command
+                ClientCommand command = new ClientCommand(Integer.parseInt(request));  //convert String req to number
+                ProcessBuilder process;
+                switch(Integer.parseInt(request)) {
+                    case 1:
+                        process = command.dateTime();
+                        break;
+                    case 2:
+                        process = command.upTime();
+                        break;
+                    case 3:
+                        process = command.memUse();
+                        break;
+                    case 4:
+                        process = command.netStat();
+                        break;
+                    case 5:
+                        process = command.currentUsers();
+                        break;
+                    case 6:
+                        process = command.runningProcesses();
+                        break;
+                    default:
+                        throw new IllegalArgumentException("Invalid Command");
+                } // end Switch statement
+                Process runningProcess = null;
+                try {
+                    runningProcess = process.start();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
 
-            // 4. perform system command
-            ClientCommand command = new ClientCommand(Integer.parseInt(request));  //convert String req to number
-            ProcessBuilder process;
-            switch(Integer.parseInt(request)) {
-                case 1:
-                    process = command.dateTime();
-                    break;
-                case 2:
-                    process = command.upTime();
-                    break;
-                case 3:
-                    process = command.memUse();
-                    break;
-                case 4:
-                    process = command.netStat();
-                    break;
-                case 5:
-                    process = command.currentUsers();
-                    break;
-                case 6:
-                    process = command.runningProcesses();
-                    break;
-                default:
-                    throw new IllegalArgumentException("Invalid Command");
-            } // end Switch statement
-            Process runningProcess = process.start();
-
-            String response;
-            BufferedReader responseReader = new BufferedReader(
-                    new InputStreamReader(runningProcess.getInputStream())
-            );
-            OutputStream output = socket.getOutputStream();
-            PrintWriter writer = new PrintWriter(output, true);
-            while ((response = responseReader.readLine()) != null){
-                writer.println(response);
-            }
-            socket.close();
+                String response;
+                BufferedReader responseReader = new BufferedReader(
+                        new InputStreamReader(runningProcess.getInputStream())
+                );
+                OutputStream output = null;
+                try {
+                    output = socket.getOutputStream();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                PrintWriter writer = new PrintWriter(output, true);
+                while (true){
+                    try {
+                        if (!((response = responseReader.readLine()) != null)) break;
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    writer.println(response);
+                }
+                try {
+                    socket.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            });
 
         } // end while loop
     } // end main method
