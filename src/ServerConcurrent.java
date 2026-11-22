@@ -3,7 +3,7 @@ import java.net.*;
 import java.util.Scanner;
 import java.lang.Thread;
 
-public class Server {
+public class ServerConcurrent {
     public static void main(String[] args) throws InterruptedException, IOException {
         Scanner in = new Scanner(System.in);
         // 1. Create a socket and bind to a port number

@@ -1,2 +1,2 @@
 # ConcurrentSocketServer
-Concurrent Socket Server using multithreading to handle multiple client connections
+Concurrent Socket ServerConcurrent using multithreading to handle multiple client connections
