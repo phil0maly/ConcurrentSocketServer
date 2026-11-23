@@ -15,6 +15,7 @@ public class ServerConcurrent {
 
             // 2. Listen for a connection
             Socket socket = serverSocket.accept();
+            // lambda expression begin
             Thread thread = new Thread( () -> {
                 // 3. Read the request
                 InputStream input = null;
@@ -87,7 +88,8 @@ public class ServerConcurrent {
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
-            });
+            }); // lambda expression ends
+            thread.start();
 
         } // end while loop
     } // end main method
