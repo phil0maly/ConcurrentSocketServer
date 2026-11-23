@@ -56,6 +56,7 @@ public class ClientCommand {
                 numOfRequests == 100) {
             Thread[] threads = new Thread[numOfRequests]; //array for threads
             long[] threadTimes = new long[threads.length]; //array for storing thread times
+            long batchStart = System.nanoTime();
             for(int i = 0; i < numOfRequests; i++) {
                 final int threadIndex = i;  // preserves this thread's array index
                 //lambda expression added as argument
@@ -87,6 +88,8 @@ public class ClientCommand {
             for (int i = 0; i < numOfRequests; i++) {
                 threads[i].join();
             }// end for loop
+            long batchEnd = System.nanoTime();
+            double elapsedTime = (batchEnd - batchStart) / 1000000.0;
 
             // iterate through threadTimes for sum of thread times
             long totalTime = 0;
@@ -102,7 +105,7 @@ public class ClientCommand {
             double averageTime = (totalTime / (double) threadTimes.length) / 1000000.0;
 
             System.out.println("Number of Requests initiated: " + numOfRequests);
-            System.out.println("Total Elapsed Time: " + (double) totalTime/1000000.0 + " ms");
+            System.out.println("Total Elapsed Time: " + elapsedTime + " ms");
             System.out.println("Average Time: " + averageTime + " ms");
             System.out.println();
         }
